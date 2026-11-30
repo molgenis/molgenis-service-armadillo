@@ -147,7 +147,7 @@ export default defineComponent({
     decodedRequestData() {
       let decoded: string;
       try {
-        decoded = atob(this.requestData);
+        decoded = atob(decodeURIComponent(this.requestData));
       } catch (error) {
         return [] as StringObject[];
       }
@@ -168,7 +168,7 @@ export default defineComponent({
     getMetaData,
     isBase64Decodable() {
       try {
-        atob(this.requestData);
+        atob(decodeURIComponent(this.requestData));
         return true;
       } catch (error) {
         return false;

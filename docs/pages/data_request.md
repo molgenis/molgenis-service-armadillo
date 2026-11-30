@@ -10,7 +10,7 @@
 </div>
 To ease granting access to data in Molgenis Armadillo, a data request flow has been added. This flow can be accessed 
 using a specifically formed  URL. To create this URL, you need: the user that requests the data, the table(s) data is
-requested from and the variables of those tables. The tables and variables should then be base64 encoded. From that, 
+requested from and the variables of those tables. The tables and variables should then be url and base64 encoded. From that, 
 the URL can be created. Here's an example:
 
 The tables and variables should be in the following format:
@@ -19,7 +19,7 @@ project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6
 ```
 Then base64 encode these:
 ``` js
-btoa("project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6")
+encodeURI(btoa("project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6"))
 // results in:
 "cHJvamVjdC9mb2xkZXIvdGFibGUxfGlkLHZhcjEsdmFyMix2YXI1O3Byb2plY3QvZm9sZGVyL3RhYmxlMnxpZCx2YXIzLHZhcjY="
 ```

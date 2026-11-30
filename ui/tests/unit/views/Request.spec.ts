@@ -2,7 +2,7 @@ import { mount, flushPromises } from "@vue/test-utils";
 import Request from "@/views/Request.vue";
 
 const validUser = "alice@example.com";
-const encodedRequestData = btoa("table1|varA,varB;table2|varC");
+const encodedRequestData = encodeURI(btoa("table1|varA,varB;table2|varC"));
 
 // Prefixed with "mock" so jest's hoisting allows the factories below to reference them.
 // The route params are mutable so each test can set its own before mounting.
@@ -89,7 +89,7 @@ describe("Request.vue", () => {
     });
 
     it("returns an empty array from decodedRequestData when requestData is empty", async () => {
-      mockRouteParams.requestData = btoa("");
+      mockRouteParams.requestData = encodeURI(btoa(""));
 
       const wrapper = await mountRequest();
 
@@ -157,7 +157,7 @@ describe("Request.vue", () => {
     });
 
     it("rejects empty requestData", async () => {
-      mockRouteParams.requestData = btoa("");
+      mockRouteParams.requestData = encodeURI(btoa(""));
 
       const wrapper = await mountRequest();
 
@@ -195,7 +195,7 @@ describe("Request.vue", () => {
     });
 
     it("splits a table path into project and object", async () => {
-      mockRouteParams.requestData = btoa("myproject/some/folder/tableX|varA");
+      mockRouteParams.requestData = encodeURI(btoa("myproject/some/folder/tableX|varA"));
       mockGetMetaData.mockResolvedValue({ varA: {} });
 
       await mountRequest();
