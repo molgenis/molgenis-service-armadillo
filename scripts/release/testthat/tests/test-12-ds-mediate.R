@@ -1,5 +1,3 @@
-library(dsMediationClient)
-
 # Setup
 test_name <- "dsMediation"
 

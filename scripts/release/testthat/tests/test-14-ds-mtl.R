@@ -1,5 +1,3 @@
-library(dsMTLClient)
-
 # Setup
 test_name <- "dsMTLBase"
 
