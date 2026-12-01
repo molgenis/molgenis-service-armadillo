@@ -1,8 +1,7 @@
 package org.molgenis.armadillo.controller;
 
 import static org.molgenis.armadillo.audit.AuditEventPublisher.*;
-import static org.springframework.http.HttpStatus.NO_CONTENT;
-import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.TEXT_PLAIN_VALUE;
 
@@ -15,11 +14,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
 import java.util.*;
 import org.molgenis.armadillo.audit.AuditEventPublisher;
 import org.molgenis.armadillo.metadata.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @Tag(name = "access", description = "Access API to manage users, projects, and permissions")
 @RestController
@@ -307,7 +308,14 @@ public class AccessController {
     // Use this for migration if breaking changes are made
     String version = requestAccessBody.getApiVersion();
     return auditor.audit(
-        () -> metadata.approveAccessRequest(requestData, user),
+        () -> {
+          try {
+            return metadata.approveAccessRequest(requestData, user);
+          } catch (NoSuchAlgorithmException e) {
+            throw new ResponseStatusException(
+                INTERNAL_SERVER_ERROR, "Cannot create random project id, because: " + e);
+          }
+        },
         principal,
         APPROVE_ACCESS_REQUEST,
         Map.of(USER, requestAccessBody.getUser(), "REQUEST_DATA", requestAccessBody.getData()));

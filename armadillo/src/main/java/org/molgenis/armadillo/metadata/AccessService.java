@@ -7,6 +7,8 @@ import static java.util.Objects.requireNonNull;
 import static org.molgenis.armadillo.security.RunAs.runAsSystem;
 
 import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -24,15 +26,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @PreAuthorize("hasRole('ROLE_SU')")
-// Not an issue here, we don't use it for security, but more for convenience
-@java.lang.SuppressWarnings("java:S2245")
 public class AccessService {
 
   private static final String REQUEST_PREFIX = "request-";
   private AccessMetadata settings;
   private final ArmadilloStorageService storage;
   private final AccessLoader loader;
-  private final Random rnd = new Random();
 
   @Value("#{new Boolean('${spring.security.oauth2.client.registration.molgenis.client-id:false}')}")
   private boolean oidcPermissionsEnabled;
@@ -328,17 +327,17 @@ public class AccessService {
         .forEach(this::projectsUpsert);
   }
 
-  String generateRandomString() {
+  String generateRandomString() throws NoSuchAlgorithmException {
     String characters = "abcdefghijklmnopqrstuvwxyz1234567890";
     StringBuilder builder = new StringBuilder();
     while (builder.length() < 18) { // length of the random string.
-      int index = rnd.nextInt(characters.length());
+      int index = SecureRandom.getInstanceStrong().nextInt(characters.length());
       builder.append(characters.charAt(index));
     }
     return builder.toString();
   }
 
-  String generateRequestId() {
+  String generateRequestId() throws NoSuchAlgorithmException {
     boolean requestIdExists = true;
     String requestId = "";
 
@@ -352,7 +351,8 @@ public class AccessService {
     return requestId;
   }
 
-  public String approveAccessRequest(List<RequestData> requestData, String user) {
+  public String approveAccessRequest(List<RequestData> requestData, String user)
+      throws NoSuchAlgorithmException {
     // generate request id
     String requestId = generateRequestId();
 
