@@ -25,11 +25,16 @@ if (!"cli" %in% installed.packages()) {
 library(cli)
 cli_alert_info("Installing packages")
 
+default_only <- "--default-only" %in% commandArgs(trailingOnly = TRUE)
+cran_repo <- Sys.getenv("CRAN_REPO", "https://cloud.r-project.org/")
+options(HTTPUserAgent = sprintf(
+  "R/%s R (%s)", getRversion(),
+  paste(getRversion(), R.version$platform, R.version$arch, R.version$os)
+))
+
 packages <- c(
   "diffobj", "getPass", "arrow", "jsonlite", "future",
-  "pak",
   "RCurl",
-  "devtools",
   "DSI",
   "resourcer",
   "purrr", 
@@ -39,6 +44,7 @@ packages <- c(
   "DSMolgenisArmadillo",
   "dsTidyverseClient"
 )
+packages <- c(packages, if (default_only) "dsBaseClient" else c("pak", "devtools"))
 
 install_requirements_from_cran <- function(packages) {
   n_requirements <- length(packages)
@@ -49,7 +55,7 @@ install_requirements_from_cran <- function(packages) {
       cli_alert_info(sprintf("Package [%s] already installed, skipping.", pkg))
     } else {
       cli_alert_info(paste0("Installing ", pkg))
-      install.packages(pkg, repos = "https://cloud.r-project.org/", quiet = TRUE)
+      install.packages(pkg, repos = cran_repo, quiet = TRUE)
     }
     cli_progress_update()
   }
@@ -59,15 +65,17 @@ install_requirements_from_cran(packages)
 
 warnings()
 
-library("devtools")
-pak::pak(c(
-  "datashield/dsBaseClient",
-  "datashield/dsMediationClient@0.0.3",
-  "transbioZI/dsMTLClient@0.9.9",
-  "neelsoumya/dsSurvivalClient",
-  "isglobal-brge/dsExposomeClient@2.0.8",
-  "isglobal-brge/dsOmicsClient@1.0.18"
-))
+if (!default_only) {
+  library("devtools")
+  pak::pak(c(
+    "datashield/dsBaseClient",
+    "datashield/dsMediationClient@0.0.3",
+    "transbioZI/dsMTLClient@0.9.9",
+    "neelsoumya/dsSurvivalClient",
+    "isglobal-brge/dsExposomeClient@2.0.8",
+    "isglobal-brge/dsOmicsClient@1.0.18"
+  ))
+}
 
 
 # check if all packages are installed

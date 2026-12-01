@@ -25,8 +25,7 @@ show_test_info <- function() {
   cli_h2("Loaded packages")
   show_version_info_combined(
     c("MolgenisArmadillo", "DSI", "dsBaseClient", "DSMolgenisArmadillo", "resourcer",
-      "dsSurvivalClient", "dsMediationClient", "dsMTLClient", "dsTidyverseClient",
-      "dsExposomeClient", "dsOmicsClient"),
+      "dsTidyverseClient", intersect(optional_packages, loadedNamespaces())),
     "Armadillo/DataSHIELD:",
     c("getPass", "arrow", "httr", "jsonlite", "future", "purrr", "stringr", "tibble"),
     "Other:"
