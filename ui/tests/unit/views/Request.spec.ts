@@ -171,6 +171,39 @@ describe("Request.vue", () => {
     });
   });
 
+   describe("shows correct error with variables that are not in dataset", () => {
+    it("variable x-y", async () => {
+      mockRouteQuery.data = "table1|x-y";
+      const wrapper = await mountRequest();
+      expect((wrapper.vm as any).errorMessage).toContain(
+        "Request has invalid variable(s) for table [table1]: [x-y] does not exist"
+      );
+    })
+    it("variable year+month", async () => {
+      mockRouteQuery.data = "table1|year+month";
+      const wrapper = await mountRequest();
+      expect((wrapper.vm as any).errorMessage).toContain(
+        "Request has invalid variable(s) for table [table1]: [year+month] does not exist"
+      );
+    })
+
+    it("variable day&time", async () => {
+      mockRouteQuery.data = "table1|day&time";
+      const wrapper = await mountRequest();
+      expect((wrapper.vm as any).errorMessage).toContain(
+        "Request has invalid variable(s) for table [table1]: [day&time] does not exist"
+      );
+    })
+
+    it("variable yes/no", async () => {
+      mockRouteQuery.data = "table1|yes/no";
+      const wrapper = await mountRequest();
+      expect((wrapper.vm as any).errorMessage).toContain(
+        "Request has invalid variable(s) for table [table1]: [yes/no] does not exist"
+      );
+    })
+  });
+
   describe("validation of the requested data against the api", () => {
     it("checks that each table exists and fetches its metadata", async () => {
       await mountRequest();
