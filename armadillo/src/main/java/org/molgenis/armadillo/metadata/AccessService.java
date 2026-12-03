@@ -12,7 +12,6 @@ import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
-import org.jspecify.annotations.NonNull;
 import org.molgenis.armadillo.exceptions.UnknownProjectException;
 import org.molgenis.armadillo.exceptions.UnknownUserException;
 import org.molgenis.armadillo.storage.ArmadilloStorageService;
@@ -355,16 +354,6 @@ public class AccessService {
       throws NoSuchAlgorithmException {
     // generate request id
     String requestId = generateRequestId();
-
-    if (storage.hasProject(requestId)) {
-      // This is deliberate. We don't want to approve a project that already exists, because
-      // that is risking exposure of unrequested data to the requestee.
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
-          format(
-              "Project for request id [ %s ] already exists. Please remove this project before approving the request.",
-              requestId));
-    }
     storage.upsertProject(requestId);
 
     requestData.forEach(
@@ -375,8 +364,12 @@ public class AccessService {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 format(
-                    "Cannot create and approve request [%s] for table [%s] and user [%s] because: %s",
-                    requestId, requestedTableData.getTable(), user, e));
+                    "Cannot create and approve request [%s] for project [%s], object [%s] and user [%s] because: %s",
+                    requestId,
+                    requestedTableData.getProject(),
+                    requestedTableData.getObject(),
+                    user,
+                    e));
           }
         });
     return requestId;
@@ -384,30 +377,13 @@ public class AccessService {
 
   private void addTableToRequest(String requestId, String user, RequestData requestData)
       throws IOException {
-    String tablePath = requestData.getTable();
     String variables = requestData.getVariables();
-    String[] projectFolderTable = getProjectFolderTableFromPath(tablePath, requestId);
-    String objectName = projectFolderTable[1] + "/" + projectFolderTable[2];
-    storage.createLinkedObject(projectFolderTable[0], objectName, objectName, requestId, variables);
+    storage.createLinkedObject(
+        requestData.getProject(),
+        requestData.getObject(),
+        requestData.getObject(),
+        requestId,
+        variables);
     permissionsAdd(user, requestId);
-  }
-
-  private static String @NonNull [] getProjectFolderTableFromPath(
-      String tablePath, String requestId) {
-    String[] projectFolderTable = tablePath.split("/");
-    if (projectFolderTable.length != 3) {
-      throw new ResponseStatusException(
-          HttpStatus.NOT_ACCEPTABLE,
-          format(
-              """
-Cannot fulfill request [%s] because [%s] should consist of project, folder, table in format:
-projectId/folderId/tableId
-Length of current table path is [%s], should be 3.""",
-              requestId, tablePath, projectFolderTable.length));
-    } else {
-      // remove parquet extension, if provided
-      projectFolderTable[2] = projectFolderTable[2].replace(".parquet", "");
-    }
-    return projectFolderTable;
   }
 }
