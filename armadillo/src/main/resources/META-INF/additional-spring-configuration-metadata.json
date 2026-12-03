@@ -21,6 +21,12 @@
       "description": "Key for retrieving prometheus information."
     },
     {
+      "name": "armadillo.config-check",
+      "type": "org.molgenis.armadillo.config.ConfigKeyChecker$Mode",
+      "defaultValue": "fail",
+      "description": "What to do about unrecognised configuration keys at startup: fail (default) or warn."
+    },
+    {
       "name": "armadillo.oidc-admin-user",
       "type": "java.lang.String",
       "description": "OIDC user that is made admin."

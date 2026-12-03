@@ -1,5 +1,7 @@
 package org.molgenis.armadillo.config;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -20,23 +22,31 @@ import org.junit.jupiter.api.Test;
 import org.molgenis.armadillo.ArmadilloServiceApplication;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ByteArrayResource;
 
 class ConfigKeysRegressionTest {
 
   private static final Pattern PLACEHOLDER_KEY = Pattern.compile("\\$\\{([^}:]+)");
+  private static final Pattern INSTALL_SCRIPT_TOKEN = Pattern.compile("@[A-Z_]+@");
+
+  private static final List<String> SHIPPED_CONFIG_FILES =
+      List.of(
+          "src/main/resources/application.yml",
+          "src/test/resources/application.yml",
+          "../application.template.yml",
+          "../docker/ci/application.yml",
+          "../docker/quickstart/config/application.yml",
+          "../scripts/install/conf/application.yml");
 
   private final KnownConfigKeys known = KnownConfigKeys.loadFromClasspath();
 
   @Test
-  void bundledApplicationYmlHasNoUnknownKeys() throws IOException {
-    assertEquals(
-        List.of(), checkerFor("src/main/resources/application.yml").findConfigKeyProblems());
-  }
-
-  @Test
-  void applicationTemplateHasNoUnknownKeys() throws IOException {
-    assertEquals(List.of(), checkerFor("../application.template.yml").findConfigKeyProblems());
+  void shippedConfigFilesHaveNoUnknownKeys() {
+    assertAll(
+        SHIPPED_CONFIG_FILES.stream()
+            .map(
+                path ->
+                    () -> assertEquals(List.of(), checkerFor(path).findConfigKeyProblems(), path)));
   }
 
   @Test
@@ -55,8 +65,10 @@ class ConfigKeysRegressionTest {
         "Add these keys to src/main/resources/META-INF/additional-spring-configuration-metadata.json");
   }
 
+  // The install script fills in @TOKEN@ values, which are not valid YAML until it does
   private static ConfigKeyChecker checkerFor(String path) throws IOException {
-    return ConfigKeyCheckerTest.checkerFor(new FileSystemResource(path));
+    String yaml = INSTALL_SCRIPT_TOKEN.matcher(Files.readString(Path.of(path))).replaceAll("x");
+    return ConfigKeyCheckerTest.checkerFor(new ByteArrayResource(yaml.getBytes(UTF_8), path));
   }
 
   private static List<Class<?>> findMainClasses() throws Exception {

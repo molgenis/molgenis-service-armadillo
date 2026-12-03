@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import org.molgenis.armadillo.metadata.InitialProfileConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientProperties;
 import org.springframework.boot.context.properties.bind.BindException;
 import org.springframework.boot.context.properties.bind.BindHandler;
@@ -28,8 +29,8 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.stereotype.Component;
 
 /**
- * Warns at startup about unrecognised keys in the loaded config files, for example because of wrong
- * indentation.
+ * Stops startup when the loaded config files contain unrecognised keys, for example because of
+ * wrong indentation. Set armadillo.config-check to 'warn' to log them and start anyway.
  */
 @Component
 class ConfigKeyChecker {
@@ -38,15 +39,31 @@ class ConfigKeyChecker {
   private static final String OAUTH2_CLIENT = "spring.security.oauth2.client";
   private static final String PROFILES = "armadillo.profiles";
 
-  private final ConfigurableEnvironment environment;
+  enum Mode {
+    FAIL,
+    WARN
+  }
 
-  ConfigKeyChecker(ConfigurableEnvironment environment) {
+  private final ConfigurableEnvironment environment;
+  private final Mode mode;
+
+  ConfigKeyChecker(
+      ConfigurableEnvironment environment, @Value("${armadillo.config-check:fail}") Mode mode) {
     this.environment = environment;
+    this.mode = mode;
   }
 
   @PostConstruct
-  void warnAboutConfigKeyProblems() {
-    findConfigKeyProblems().forEach(LOG::warn);
+  void checkConfigKeys() {
+    List<String> problems = findConfigKeyProblems();
+    if (problems.isEmpty()) {
+      return;
+    }
+    if (mode == Mode.WARN) {
+      problems.forEach(LOG::warn);
+      return;
+    }
+    throw new UnknownConfigKeysException(problems);
   }
 
   List<String> findConfigKeyProblems() {
@@ -61,7 +78,8 @@ class ConfigKeyChecker {
     try {
       return check.get();
     } catch (RuntimeException e) {
-      return List.of("Could not check %s: %s".formatted(description, e.getMessage()));
+      LOG.warn("Could not check {}: {}", description, e.getMessage());
+      return List.of();
     }
   }
 
@@ -124,7 +142,7 @@ class ConfigKeyChecker {
   }
 
   private static String describeUnknownKey(String key, Origin origin) {
-    return "Unknown configuration key '%s' (%s). It will be ignored, check its indentation and spelling."
+    return "Unknown configuration key '%s' (%s), check its indentation and spelling."
         .formatted(key, Objects.toString(origin, "unknown location"));
   }
 }

@@ -161,7 +161,7 @@ ls /var/log/armadillo/*
 
 ### Checking your configuration
 
-YAML uses indentation for structure, so a wrongly indented key is still valid YAML but is silently ignored. When Armadillo starts it logs a warning for most keys in `application.yml` that it does not recognise, with the file and line.
+YAML uses indentation for structure, so a wrongly indented key is still valid YAML but is silently ignored. Armadillo refuses to start if `application.yml` contains keys it does not recognise, and lists them with file and line. To log them as warnings and start anyway, set `armadillo.config-check: warn`.
 You can also lint the file before restarting, for example with [yamllint](https://yamllint.readthedocs.io/):
 
 ```bash
