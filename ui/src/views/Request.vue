@@ -23,7 +23,10 @@
         <div class="mb-3"><i class="bi bi-person-fill"></i> {{ user }}</div>
         <h3>Overview of requested data</h3>
         <table class="table">
-          <tr v-for="(table, index) in decodedRequestData" :key="table.table">
+          <tr
+            v-for="(table, index) in transformedRequestData"
+            :key="table.table"
+          >
             <th class="align-text-top" style="width: 20rem">
               {{ table.table }}
             </th>
@@ -94,8 +97,8 @@ export default defineComponent({
     const apiVersion: Ref<string> = ref("");
 
     onMounted(() => {
-      user.value = route.params.user as string;
-      requestData.value = route.params.requestData as string;
+      user.value = route.query.user as string;
+      requestData.value = route.query.data as string;
       apiVersion.value = route.params.apiVersion as string;
     });
     return {
@@ -105,6 +108,7 @@ export default defineComponent({
     };
   },
   data(): {
+    validUrl: string;
     uncollapsedVariables: number[];
     approved: boolean;
     successMessage: string;
@@ -112,6 +116,8 @@ export default defineComponent({
     allowedApiVersions: StringArray;
   } {
     return {
+      validUrl:
+        "/#/r/{apiVersion}?user={user}&data=project/folder/table1|var1,var2;project/folder/table2|var1,var2",
       uncollapsedVariables: [],
       approved: false,
       successMessage: "",
@@ -122,21 +128,16 @@ export default defineComponent({
   computed: {
     isValidData() {
       if (!this.apiVersion || !this.validateVersion()) {
-        this.errorMessage = `Provided invalid api version: ${this.apiVersion}, please make sure it is one of the following: [${this.allowedApiVersions}] and your URL path is structured like: /#/r/{apiVersion}/{user}/{base64encoded requestdata}`;
+        this.errorMessage = `Provided invalid api version: ${this.apiVersion}, please make sure it is one of the following: [${this.allowedApiVersions}] and your URL path is structured like: ${this.validUrl}`;
         return false;
       } else if (!this.user) {
-        this.errorMessage =
-          "Request does not have a valid user, please make sure the URL path is structured like: /#/r/{apiVersion}/{user}/{base64-encoded requestdata}";
+        this.errorMessage = `Request does not have a valid user, please make sure the URL path is structured like: ${this.validUrl}`;
         return false;
       } else if (!this.validateUser()) {
         this.errorMessage = `Request invalid: user [${this.user}] is not a valid email address`;
         return false;
       } else if (!this.requestData) {
-        this.errorMessage =
-          "Request does not have a valid request data, please make sure the URL path is structured like: /#/r/{apiVersion}/{user}/{requestdata} and request data should be the base64 encoding of the variables in the following structure: project/folder/table1|var1,var2;project/folder/table2|var1";
-        return false;
-      } else if (!this.isBase64Decodable()) {
-        this.errorMessage = "Cannot base64 decode provided requestData.";
+        this.errorMessage = `Request does not have a valid request data, please make sure the URL path is structured like: ${this.validUrl}`;
         return false;
       } else {
         this.errorMessage = "";
@@ -144,14 +145,8 @@ export default defineComponent({
         return true;
       }
     },
-    decodedRequestData() {
-      let decoded: string;
-      try {
-        decoded = atob(decodeURIComponent(this.requestData));
-      } catch (error) {
-        return [] as StringObject[];
-      }
-      const tables = decoded.split(";");
+    transformedRequestData() {
+      const tables = this.requestData.split(";");
       const data = [] as StringObject[];
       if (tables[0] !== "") {
         tables.forEach((table) => {
@@ -166,16 +161,8 @@ export default defineComponent({
   methods: {
     tableExists,
     getMetaData,
-    isBase64Decodable() {
-      try {
-        atob(decodeURIComponent(this.requestData));
-        return true;
-      } catch (error) {
-        return false;
-      }
-    },
     validateRequestData() {
-      this.decodedRequestData.forEach((tb) => {
+      this.transformedRequestData.forEach((tb) => {
         const tbLink = tb["table"];
         const project = tbLink.split("/")[0];
         const object = tbLink.replace(project + "/", "") + ".parquet";
@@ -226,7 +213,7 @@ export default defineComponent({
       this.approved = false;
     },
     proceedApprove() {
-      approveRequest(this.user, this.decodedRequestData, this.apiVersion)
+      approveRequest(this.user, this.transformedRequestData, this.apiVersion)
         .then((response) => {
           response.text().then((requestId) => {
             this.successMessage = `Successfully approved request [${requestId}] for user [${this.user}]. Requested variables are now available in project [${requestId}]`;

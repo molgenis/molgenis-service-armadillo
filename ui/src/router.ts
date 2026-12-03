@@ -70,6 +70,11 @@ const routes = [
     component: Request,
   },
   {
+    path: "/r/:apiVersion/:user",
+    name: "request 2",
+    component: Request,
+  },
+  {
     path: "/control",
     name: "control",
     component: System,

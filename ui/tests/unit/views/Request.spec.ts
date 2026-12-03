@@ -2,17 +2,18 @@ import { mount, flushPromises } from "@vue/test-utils";
 import Request from "@/views/Request.vue";
 
 const validUser = "alice@example.com";
-const encodedRequestData = encodeURI(btoa("table1|varA,varB;table2|varC"));
+const requestData = "table1|varA,varB;table2|varC,größe";
 
 // Prefixed with "mock" so jest's hoisting allows the factories below to reference them.
 // The route params are mutable so each test can set its own before mounting.
 let mockRouteParams: Record<string, string | undefined> = {};
+let mockRouteQuery:  Record<string, string | undefined> = {};
 const mockApproveRequest = jest.fn();
 const mockTableExists = jest.fn();
 const mockGetMetaData = jest.fn();
 
 jest.mock("vue-router", () => ({
-  useRoute: () => ({ params: mockRouteParams }),
+  useRoute: () => ({ params: mockRouteParams, query: mockRouteQuery}),
 }));
 
 jest.mock("@/api/api", () => ({
@@ -41,10 +42,12 @@ async function mountRequest() {
 
 describe("Request.vue", () => {
   beforeEach(() => {
-    mockRouteParams = {
+    mockRouteQuery = {
       user: validUser,
+      data: requestData,
+    };
+    mockRouteParams = {
       apiVersion: "v1",
-      requestData: encodedRequestData,
     };
     mockApproveRequest.mockReset();
     mockTableExists.mockReset();
@@ -52,7 +55,7 @@ describe("Request.vue", () => {
 
     // Happy-path defaults: every table exists and has all requested variables
     mockTableExists.mockResolvedValue(true);
-    mockGetMetaData.mockResolvedValue({ varA: {}, varB: {}, varC: {} });
+    mockGetMetaData.mockResolvedValue({ varA: {}, varB: {}, varC: {}, größe: {} });
   });
 
   describe("rendering", () => {
@@ -61,12 +64,12 @@ describe("Request.vue", () => {
       expect(wrapper.text()).toContain(validUser);
     });
 
-    it("decodes base64 requestData into a table/variable structure", async () => {
+    it("transforms string requestData into a table/variable structure", async () => {
       const wrapper = await mountRequest();
 
-      expect((wrapper.vm as any).decodedRequestData).toEqual([
+      expect((wrapper.vm as any).transformedRequestData).toEqual([
         { table: "table1", variables: "varA,varB" },
-        { table: "table2", variables: "varC" },
+        { table: "table2", variables: "varC,größe" },
       ]);
     });
 
@@ -88,12 +91,11 @@ describe("Request.vue", () => {
       expect(wrapper.find(".variables-0").exists()).toBe(false);
     });
 
-    it("returns an empty array from decodedRequestData when requestData is empty", async () => {
-      mockRouteParams.requestData = encodeURI(btoa(""));
-
+    it("returns an empty array from transformedRequestData when requestData is empty", async () => {
+      mockRouteQuery.data = "";
       const wrapper = await mountRequest();
 
-      expect((wrapper.vm as any).decodedRequestData).toEqual([]);
+      expect((wrapper.vm as any).transformedRequestData).toEqual([]);
     });
   });
 
@@ -132,7 +134,7 @@ describe("Request.vue", () => {
     });
 
     it("rejects a missing user", async () => {
-      mockRouteParams.user = "";
+      mockRouteQuery.user = "";
 
       const wrapper = await mountRequest();
 
@@ -144,7 +146,7 @@ describe("Request.vue", () => {
     });
 
     it("rejects a user that is not an email address", async () => {
-      mockRouteParams.user = "alice";
+      mockRouteQuery.user = "alice";
 
       const wrapper = await mountRequest();
 
@@ -157,28 +159,13 @@ describe("Request.vue", () => {
     });
 
     it("rejects empty requestData", async () => {
-      mockRouteParams.requestData = encodeURI(btoa(""));
+      mockRouteQuery.data = "";
 
       const wrapper = await mountRequest();
 
       expect((wrapper.vm as any).errorMessage).toContain(
         "Request does not have a valid request data"
       );
-      expect(wrapper.find("table").exists()).toBe(false);
-      expect(mockTableExists).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("validation of the base64 requestData", () => {
-    it("rejects requestData that is not valid base64", async () => {
-      mockRouteParams.requestData = "%%%not-base64%%%";
-
-      const wrapper = await mountRequest();
-
-      expect((wrapper.vm as any).errorMessage).toContain(
-        "Cannot base64 decode provided requestData."
-      );
-      expect((wrapper.vm as any).decodedRequestData).toEqual([]);
       expect(wrapper.find("table").exists()).toBe(false);
       expect(mockTableExists).not.toHaveBeenCalled();
     });
@@ -195,7 +182,7 @@ describe("Request.vue", () => {
     });
 
     it("splits a table path into project and object", async () => {
-      mockRouteParams.requestData = encodeURI(btoa("myproject/some/folder/tableX|varA"));
+      mockRouteQuery.data = "myproject/some/folder/tableX|varA";
       mockGetMetaData.mockResolvedValue({ varA: {} });
 
       await mountRequest();
@@ -268,7 +255,7 @@ describe("Request.vue", () => {
 
     it("sets an error message when a requested variable does not exist in the table", async () => {
       // varB (requested for table1) is missing from the metadata
-      mockGetMetaData.mockResolvedValue({ varA: {}, varC: {} });
+      mockGetMetaData.mockResolvedValue({ varA: {}, varC: {}, größe: {} });
 
       const wrapper = await mountRequest();
 
@@ -282,6 +269,7 @@ describe("Request.vue", () => {
         varA: {},
         varB: {},
         varC: {},
+        größe: {},
         varUnrequested: {},
       });
 
@@ -327,7 +315,7 @@ describe("Request.vue", () => {
 
       expect(mockApproveRequest).toHaveBeenCalledWith(
         validUser,
-        (wrapper.vm as any).decodedRequestData,
+        (wrapper.vm as any).transformedRequestData,
         "v1"
       );
       expect((wrapper.vm as any).successMessage).toContain(validUser);

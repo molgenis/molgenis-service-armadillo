@@ -9,23 +9,16 @@
     <span style="margin: 0 0 0.5em 0; border-left: 3px solid #017FFD; padding: 5px 0 3px 0.5em">6.0.0</span>
 </div>
 To ease granting access to data in Molgenis Armadillo, a data request flow has been added. This flow can be accessed 
-using a specifically formed  URL. To create this URL, you need: the user that requests the data, the table(s) data is
+using a specifically formed  URL. To create this URL, you need: the API version, the user that requests the data, the table(s) data is
 requested from and the variables of those tables. The tables and variables should then be url and base64 encoded. From that, 
 the URL can be created. Here's an example:
+
+The API version is `v1` for now. 
 
 The tables and variables should be in the following format:
 ```
 project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6
 ```
-Then base64 encode these:
-``` js
-encodeURI(btoa("project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6"))
-// results in:
-"cHJvamVjdC9mb2xkZXIvdGFibGUxfGlkLHZhcjEsdmFyMix2YXI1O3Byb2plY3QvZm9sZGVyL3RhYmxlMnxpZCx2YXIzLHZhcjY="
-```
-The requestId is:
-request1
-
 Our armadillo URL is:
 http://localhost:8080
 
@@ -34,7 +27,7 @@ j.doe@umcg.nl
 
 This results in the following url:
 ```
-http://localhost:8080/#/r/request1/j.doe@umcg.nl/cHJvamVjdC9mb2xkZXIvdGFibGUxfGlkLHZhcjEsdmFyMix2YXI1O3Byb2plY3QvZm9sZGVyL3RhYmxlMnxpZCx2YXIzLHZhcjY=
+http://localhost:8080/#/r/v1?user=j.doe@umcg.nl&data=project/folder/table1|id,var1,var2,var5;project/folder/table2|id,var3,var6
 ```
 
 Opening this will show the following page:
