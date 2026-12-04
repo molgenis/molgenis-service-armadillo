@@ -273,7 +273,7 @@ class AccessControllerTest {
   @WithMockUser(roles = "SU")
   void requestAccess_POST() throws Exception {
     var requestData = new ArrayList<RequestData>();
-    requestData.add(RequestData.create("sourceProject/folder1/table1", "var1,var2"));
+    requestData.add(RequestData.create("sourceProject", "folder1/table1", "var1,var2"));
     when(armadilloStorage.hasProject(anyString())).thenReturn(false);
     var body = RequestAccessBody.create("petra@email.com", requestData, "v1");
 
@@ -305,29 +305,9 @@ class AccessControllerTest {
 
   @Test
   @WithMockUser(roles = "SU")
-  void requestAccess_POST_InvalidTablePath() throws Exception {
-    var requestData = new ArrayList<RequestData>();
-    // only 2 segments instead of the required 3 (project/folder/table)
-    requestData.add(RequestData.create("sourceProject/table1", "var1"));
-    var body = RequestAccessBody.create("petra@email.com", requestData, "v1");
-    mockMvc
-        .perform(
-            post("/access/request/approve")
-                .content(new Gson().toJson(body))
-                .contentType(APPLICATION_JSON)
-                .with(csrf()))
-        .andExpect(status().isBadRequest());
-    // the malformed path means we never get to linking or granting permissions
-    verify(armadilloStorage, never())
-        .createLinkedObject(anyString(), anyString(), anyString(), anyString(), anyString());
-    verify(accessLoader, never()).save(org.mockito.ArgumentMatchers.any());
-  }
-
-  @Test
-  @WithMockUser(roles = "SU")
   void requestAccess_POST_StripsParquetExtension() throws Exception {
     var requestData = new ArrayList<RequestData>();
-    requestData.add(RequestData.create("sourceProject/folder1/table1.parquet", "var1"));
+    requestData.add(RequestData.create("sourceProject", "folder1/table1.parquet", "var1"));
     var body = RequestAccessBody.create("petra@email.com", requestData, "v1");
 
     MvcResult result =

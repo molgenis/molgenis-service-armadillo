@@ -4,12 +4,17 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.auto.value.AutoValue;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 
 @AutoValue
 public abstract class RequestData {
-  @JsonProperty("table")
-  @NotEmpty
-  public abstract String getTable();
+  @JsonProperty("project")
+  @Pattern(regexp = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
+  public abstract String getProject();
+
+  @JsonProperty("object")
+  @Pattern(regexp = "^[^/]+/[^/]+$")
+  public abstract String getObject();
 
   @JsonProperty("variables")
   @NotEmpty
@@ -17,7 +22,9 @@ public abstract class RequestData {
 
   @JsonCreator
   public static RequestData create(
-      @JsonProperty("table") String table, @JsonProperty("variables") String variables) {
-    return new AutoValue_RequestData(table, variables);
+      @JsonProperty("table") String project,
+      @JsonProperty("object") String object,
+      @JsonProperty("variables") String variables) {
+    return new AutoValue_RequestData(project, object, variables);
   }
 }
