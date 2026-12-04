@@ -1,31 +1,33 @@
 package org.molgenis.armadillo.metadata;
 
+import static java.lang.String.format;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
 import static org.molgenis.armadillo.security.RunAs.runAsSystem;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.molgenis.armadillo.exceptions.UnknownProjectException;
 import org.molgenis.armadillo.exceptions.UnknownUserException;
 import org.molgenis.armadillo.storage.ArmadilloStorageService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @PreAuthorize("hasRole('ROLE_SU')")
 public class AccessService {
 
+  private static final String REQUEST_PREFIX = "request-";
   private AccessMetadata settings;
   private final ArmadilloStorageService storage;
   private final AccessLoader loader;
@@ -322,5 +324,66 @@ public class AccessService {
         .filter(project -> !settings.getProjects().containsKey(project))
         .map(project -> ProjectDetails.create(project, emptySet()))
         .forEach(this::projectsUpsert);
+  }
+
+  String generateRandomString() throws NoSuchAlgorithmException {
+    String characters = "abcdefghijklmnopqrstuvwxyz1234567890";
+    StringBuilder builder = new StringBuilder();
+    while (builder.length() < 18) { // length of the random string.
+      int index = SecureRandom.getInstanceStrong().nextInt(characters.length());
+      builder.append(characters.charAt(index));
+    }
+    return builder.toString();
+  }
+
+  String generateRequestId() throws NoSuchAlgorithmException {
+    boolean requestIdExists = true;
+    String requestId = "";
+
+    while (requestIdExists) {
+      requestId = REQUEST_PREFIX + generateRandomString();
+      if (!storage.hasProject(requestId)) {
+        requestIdExists = false;
+      }
+    }
+
+    return requestId;
+  }
+
+  public String approveAccessRequest(List<RequestData> requestData, String user)
+      throws NoSuchAlgorithmException {
+    // generate request id
+    String requestId = generateRequestId();
+    storage.upsertProject(requestId);
+
+    requestData.forEach(
+        requestedTableData -> {
+          try {
+            addTableToRequest(requestId, user, requestedTableData);
+          } catch (Exception e) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                format(
+                    "Cannot create and approve request [%s] for project [%s], object [%s] and user [%s] because: %s",
+                    requestId,
+                    requestedTableData.getProject(),
+                    requestedTableData.getObject(),
+                    user,
+                    e));
+          }
+        });
+    return requestId;
+  }
+
+  private void addTableToRequest(String requestId, String user, RequestData requestData)
+      throws IOException {
+    String variables = requestData.getVariables();
+    storage.createLinkedObject(
+        requestData.getProject(),
+        requestData.getObject(),
+        requestData.getObject(),
+        requestId,
+        variables);
+    permissionsAdd(user, requestId);
   }
 }
