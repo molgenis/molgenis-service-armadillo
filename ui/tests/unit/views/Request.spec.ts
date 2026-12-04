@@ -2,7 +2,7 @@ import { mount, flushPromises } from "@vue/test-utils";
 import Request from "@/views/Request.vue";
 
 const validUser = "alice@example.com";
-const requestData = "table1|varA,varB;table2|varC,größe";
+const requestData = "project/folder/table1|varA,varB;project/folder/table2|varC,größe";
 
 // Prefixed with "mock" so jest's hoisting allows the factories below to reference them.
 // The route params are mutable so each test can set its own before mounting.
@@ -68,8 +68,8 @@ describe("Request.vue", () => {
       const wrapper = await mountRequest();
 
       expect((wrapper.vm as any).transformedRequestData).toEqual([
-        { table: "table1", variables: "varA,varB" },
-        { table: "table2", variables: "varC,größe" },
+        { project: "project", object: "folder/table1", variables: "varA,varB" },
+        { project: "project", object: "folder/table2", variables: "varC,größe" },
       ]);
     });
 
@@ -173,33 +173,33 @@ describe("Request.vue", () => {
 
    describe("shows correct error with variables that are not in dataset", () => {
     it("variable x-y", async () => {
-      mockRouteQuery.data = "table1|x-y";
+      mockRouteQuery.data = "project/folder/table1|x-y";
       const wrapper = await mountRequest();
       expect((wrapper.vm as any).errorMessage).toContain(
-        "Request has invalid variable(s) for table [table1]: [x-y] does not exist"
+        "Request has invalid variable(s) for table [project/folder/table1.parquet]: [x-y] does not exist"
       );
     })
     it("variable year+month", async () => {
-      mockRouteQuery.data = "table1|year+month";
+      mockRouteQuery.data = "project/folder/table1|year+month";
       const wrapper = await mountRequest();
       expect((wrapper.vm as any).errorMessage).toContain(
-        "Request has invalid variable(s) for table [table1]: [year+month] does not exist"
+        "Request has invalid variable(s) for table [project/folder/table1.parquet]: [year+month] does not exist"
       );
     })
 
     it("variable day&time", async () => {
-      mockRouteQuery.data = "table1|day&time";
+      mockRouteQuery.data = "project/folder/table1|day&time";
       const wrapper = await mountRequest();
       expect((wrapper.vm as any).errorMessage).toContain(
-        "Request has invalid variable(s) for table [table1]: [day&time] does not exist"
+        "Request has invalid variable(s) for table [project/folder/table1.parquet]: [day&time] does not exist"
       );
     })
 
     it("variable yes/no", async () => {
-      mockRouteQuery.data = "table1|yes/no";
+      mockRouteQuery.data = "project/folder/table1|yes/no";
       const wrapper = await mountRequest();
       expect((wrapper.vm as any).errorMessage).toContain(
-        "Request has invalid variable(s) for table [table1]: [yes/no] does not exist"
+        "Request has invalid variable(s) for table [project/folder/table1.parquet]: [yes/no] does not exist"
       );
     })
   });
@@ -208,25 +208,25 @@ describe("Request.vue", () => {
     it("checks that each table exists and fetches its metadata", async () => {
       await mountRequest();
 
-      expect(mockTableExists).toHaveBeenCalledWith("table1", "table1.parquet");
-      expect(mockTableExists).toHaveBeenCalledWith("table2", "table2.parquet");
-      expect(mockGetMetaData).toHaveBeenCalledWith("table1", "table1.parquet");
-      expect(mockGetMetaData).toHaveBeenCalledWith("table2", "table2.parquet");
+      expect(mockTableExists).toHaveBeenCalledWith("project", "folder/table1.parquet");
+      expect(mockTableExists).toHaveBeenCalledWith("project", "folder/table2.parquet");
+      expect(mockGetMetaData).toHaveBeenCalledWith("project", "folder/table1.parquet");
+      expect(mockGetMetaData).toHaveBeenCalledWith("project", "folder/table2.parquet");
     });
 
     it("splits a table path into project and object", async () => {
-      mockRouteQuery.data = "myproject/some/folder/tableX|varA";
+      mockRouteQuery.data = "myproject/folder/table-x|varA";
       mockGetMetaData.mockResolvedValue({ varA: {} });
 
       await mountRequest();
 
       expect(mockTableExists).toHaveBeenCalledWith(
         "myproject",
-        "some/folder/tableX.parquet"
+        "folder/table-x.parquet"
       );
       expect(mockGetMetaData).toHaveBeenCalledWith(
         "myproject",
-        "some/folder/tableX.parquet"
+        "folder/table-x.parquet"
       );
     });
 
@@ -238,7 +238,7 @@ describe("Request.vue", () => {
 
     it("sets an error message when a table does not exist", async () => {
       mockTableExists.mockImplementation((_project: string, object: string) =>
-        object === "table1.parquet"
+        object === "folder/table1.parquet"
           ? Promise.reject(new Error("not found"))
           : Promise.resolve(true)
       );
@@ -246,7 +246,7 @@ describe("Request.vue", () => {
       const wrapper = await mountRequest();
 
       expect((wrapper.vm as any).errorMessage).toContain(
-        "Request invalid: table [table1] doesn't exist"
+        "Request invalid: table [project/folder/table1.parquet] doesn't exist"
       );
     });
 
@@ -260,7 +260,7 @@ describe("Request.vue", () => {
 
     it("sets an error message when the metadata cannot be retrieved", async () => {
       mockGetMetaData.mockImplementation((_project: string, object: string) =>
-        object === "table1.parquet"
+        object === "folder/table1.parquet"
           ? Promise.reject(new Error("boom"))
           : Promise.resolve({ varA: {}, varB: {}, varC: {} })
       );
@@ -268,13 +268,13 @@ describe("Request.vue", () => {
       const wrapper = await mountRequest();
 
       expect((wrapper.vm as any).errorMessage).toContain(
-        "could not retrieve metadata for table [table1]"
+        "could not retrieve metadata for table [project/folder/table1.parquet"
       );
     });
 
     it("sets an error message naming the table that does not exist", async () => {
       mockTableExists.mockImplementation((_project: string, object: string) =>
-        object === "table2.parquet"
+        object === "folder/table2.parquet"
           ? Promise.reject(new Error("not found"))
           : Promise.resolve(true)
       );
@@ -282,7 +282,7 @@ describe("Request.vue", () => {
       const wrapper = await mountRequest();
 
       expect((wrapper.vm as any).errorMessage).toContain(
-        "table [table2] doesn't exist"
+        "table [project/folder/table2.parquet] doesn't exist"
       );
     });
 
@@ -293,7 +293,7 @@ describe("Request.vue", () => {
       const wrapper = await mountRequest();
 
       const message = (wrapper.vm as any).errorMessage;
-      expect(message).toContain("invalid variable(s) for table [table1]");
+      expect(message).toContain("invalid variable(s) for table [project/folder/table1.parquet]");
       expect(message).toContain("[varB] does not exist");
     });
 

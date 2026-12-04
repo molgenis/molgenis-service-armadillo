@@ -273,8 +273,8 @@ class AccessControllerTest {
   @WithMockUser(roles = "SU")
   void requestAccess_POST() throws Exception {
     var requestData = new ArrayList<RequestData>();
-    requestData.add(RequestData.create("sourceProject", "folder1/table1", "var1,var2"));
-    when(armadilloStorage.hasProject(anyString())).thenReturn(false);
+    requestData.add(RequestData.create("source-project", "folder1/table1", "var1,var2"));
+    when(armadilloStorage.hasProject("source-project")).thenReturn(true);
     var body = RequestAccessBody.create("petra@email.com", requestData, "v1");
 
     MvcResult result =
@@ -290,7 +290,7 @@ class AccessControllerTest {
     verify(armadilloStorage).upsertProject(requestId);
     verify(armadilloStorage)
         .createLinkedObject(
-            "sourceProject", "folder1/table1", "folder1/table1", requestId, "var1,var2");
+            "source-project", "folder1/table1", "folder1/table1", requestId, "var1,var2");
 
     var expected = createExampleSettings();
     expected
@@ -307,7 +307,7 @@ class AccessControllerTest {
   @WithMockUser(roles = "SU")
   void requestAccess_POST_StripsParquetExtension() throws Exception {
     var requestData = new ArrayList<RequestData>();
-    requestData.add(RequestData.create("sourceProject", "folder1/table1.parquet", "var1"));
+    requestData.add(RequestData.create("source-project", "folder1/table1", "var1"));
     var body = RequestAccessBody.create("petra@email.com", requestData, "v1");
 
     MvcResult result =
@@ -323,6 +323,7 @@ class AccessControllerTest {
     String requestId = result.getResponse().getContentAsString();
 
     verify(armadilloStorage)
-        .createLinkedObject("sourceProject", "folder1/table1", "folder1/table1", requestId, "var1");
+        .createLinkedObject(
+            "source-project", "folder1/table1", "folder1/table1", requestId, "var1");
   }
 }

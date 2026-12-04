@@ -22,7 +22,7 @@ public abstract class RequestData {
 
   @JsonCreator
   public static RequestData create(
-      @JsonProperty("table") String project,
+      @JsonProperty("project") String project,
       @JsonProperty("object") String object,
       @JsonProperty("variables") String variables) {
     return new AutoValue_RequestData(project, object, variables);

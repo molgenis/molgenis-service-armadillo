@@ -150,9 +150,12 @@ export default defineComponent({
       const data = [] as StringObject[];
       if (tables[0] !== "") {
         tables.forEach((table) => {
-          const tableName = table.split("|")[0];
-          const variables = table.split("|")[1];
-          data.push({ table: tableName, variables: variables });
+          const tableAndVariables = table.split("|");
+          let tableInfo = this.getProjectAndObjectFromPath(
+            tableAndVariables[0]
+          );
+          tableInfo["variables"] = tableAndVariables[1];
+          data.push(tableInfo);
         });
       }
       return data;
@@ -161,11 +164,18 @@ export default defineComponent({
   methods: {
     tableExists,
     getMetaData,
+    getProjectAndObjectFromPath(path: string) {
+      const pathParts = path.split("/");
+      return {
+        project: pathParts[0],
+        object: `${pathParts[1]}/${pathParts[2]}`,
+      };
+    },
     validateRequestData() {
       this.transformedRequestData.forEach((tb) => {
-        const tbLink = tb["table"];
-        const project = tbLink.split("/")[0];
-        const object = tbLink.replace(project + "/", "") + ".parquet";
+        const project = tb["project"];
+        const object = tb["object"] + ".parquet";
+
         const selectedVariables = tb["variables"].split(",");
 
         // Only look up the metadata once we know the table exists
@@ -176,16 +186,16 @@ export default defineComponent({
                 const variables = Object.keys(metaData);
                 selectedVariables.forEach((variable) => {
                   if (!variables.includes(variable)) {
-                    this.errorMessage = `Request has invalid variable(s) for table [${tbLink}]: [${variable}] does not exist`;
+                    this.errorMessage = `Request has invalid variable(s) for table [${project}/${object}]: [${variable}] does not exist`;
                   }
                 });
               })
               .catch(() => {
-                this.errorMessage = `Request invalid: could not retrieve metadata for table [${tbLink}]`;
+                this.errorMessage = `Request invalid: could not retrieve metadata for table [${project}/${object}]`;
               });
           },
           () => {
-            this.errorMessage = `Request invalid: table [${tbLink}] doesn't exist`;
+            this.errorMessage = `Request invalid: table [${project}/${object}] doesn't exist`;
           }
         );
       });

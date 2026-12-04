@@ -10,8 +10,7 @@
 </div>
 To ease granting access to data in Molgenis Armadillo, a data request flow has been added. This flow can be accessed 
 using a specifically formed  URL. To create this URL, you need: the API version, the user that requests the data, the table(s) data is
-requested from and the variables of those tables. The tables and variables should then be url and base64 encoded. From that, 
-the URL can be created. Here's an example:
+requested from and the variables of those tables. From that, the URL can be created. Here's an example:
 
 The API version is `v1` for now. 
 
@@ -33,8 +32,8 @@ http://localhost:8080/#/r/v1?user=j.doe@umcg.nl&data=project/folder/table1|id,va
 Opening this will show the following page:
 ![data-request-flow.png](../img/data-request-flow.png)
 
-The only thing this page does is show what the request is according to the URL, tables, variables and users don't 
-necessarily need to exist in order for them to show up. Upon pressing the "Approve" button, a project will be created 
-with the request id, then a [subset]([armadillo_subsets.md](basic_usage/armadillo_subsets.md)) will be created for
-the tables, only containing the requested variables. If any of the tables or variables don't exist, an errormessage 
-will pop up. The user that requested the variables will be granted access to the project with the request id.
+An error message will be shown when tables and variables that don't exist, or when the provided user doesn't seem to be an email address. 
+Upon pressing the "Approve" button, a project will be created with a generated request id, then a [subset]([armadillo_subsets.md](basic_usage/armadillo_subsets.md)) 
+will be created for the tables, only containing the requested variables. If any of the tables or variables don't exist, an errormessage will pop up. 
+The user that requested the variables will be granted access to the project with a generated request id. This ID will be returned and shown to the 
+datamanager in a successmessage, so that it can be communicated back to the researcher that requested access.

@@ -515,8 +515,8 @@ export async function uploadWorkspace(
 
 export async function approveRequest(
   user: string,
-  requestData: ListOfObjectsWithStringKey,
-  apiVersion
+  requestData: { project: string; object: string; variables: string },
+  apiVersion: string
 ) {
   const data = {
     user: user,

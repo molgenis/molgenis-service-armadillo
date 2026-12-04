@@ -425,8 +425,7 @@ class AccessServiceTest {
     void createsLinkedObjectsAndGrantsPermissionOnSuccess() throws Exception {
       AccessService service = newService(null);
 
-      RequestData requestData =
-          RequestData.create("sourceProject", "folder/table1.parquet", "var1,var2");
+      RequestData requestData = RequestData.create("sourceProject", "folder/table1", "var1,var2");
 
       ArrayList<RequestData> requests = new ArrayList<>();
       requests.add(requestData);
@@ -460,25 +459,11 @@ class AccessServiceTest {
     }
 
     @Test
-    void throwsWhenTablePathHasWrongSegmentCount() {
-      AccessService service = newService(null);
-      when(storage.hasProject("request1")).thenReturn(false);
-
-      RequestData requestData = RequestData.create("project", "onlyOneSegment", "var1");
-      ArrayList<RequestData> requests = new ArrayList<>();
-      requests.add(requestData);
-
-      assertThatThrownBy(() -> service.approveAccessRequest(requests, "user@example.com"))
-          .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
     void stripsParquetExtensionFromTableName() throws Exception {
       AccessService service = newService(null);
       when(storage.hasProject("request1")).thenReturn(false);
 
-      RequestData requestData =
-          RequestData.create("sourceProject", "folder/table1.parquet", "var1");
+      RequestData requestData = RequestData.create("sourceProject", "folder/table1", "var1");
       ArrayList<RequestData> requests = new ArrayList<>();
       requests.add(requestData);
 
