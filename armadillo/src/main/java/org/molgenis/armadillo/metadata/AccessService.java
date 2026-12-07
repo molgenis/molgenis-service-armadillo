@@ -381,7 +381,7 @@ public class AccessService {
     storage.createLinkedObject(
         requestData.getProject(),
         requestData.getObject(),
-        requestData.getObject(),
+        requestData.getProject() + "/" + requestData.getObject().replace("/", "_"),
         requestId,
         variables);
     permissionsAdd(user, requestId);

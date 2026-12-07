@@ -290,7 +290,11 @@ class AccessControllerTest {
     verify(armadilloStorage).upsertProject(requestId);
     verify(armadilloStorage)
         .createLinkedObject(
-            "source-project", "folder1/table1", "folder1/table1", requestId, "var1,var2");
+            "source-project",
+            "folder1/table1",
+            "source-project/folder1_table1",
+            requestId,
+            "var1,var2");
 
     var expected = createExampleSettings();
     expected
@@ -324,6 +328,6 @@ class AccessControllerTest {
 
     verify(armadilloStorage)
         .createLinkedObject(
-            "source-project", "folder1/table1", "folder1/table1", requestId, "var1");
+            "source-project", "folder1/table1", "source-project/folder1_table1", requestId, "var1");
   }
 }

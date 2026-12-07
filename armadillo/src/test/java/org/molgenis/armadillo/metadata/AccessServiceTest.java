@@ -435,7 +435,11 @@ class AccessServiceTest {
       verify(storage, times(1)).upsertProject(requesteId);
       verify(storage, times(1))
           .createLinkedObject(
-              "sourceProject", "folder/table1", "folder/table1", requesteId, "var1,var2");
+              "sourceProject",
+              "folder/table1",
+              "sourceProject/folder_table1",
+              requesteId,
+              "var1,var2");
       assertThat(service.permissionsList())
           .anyMatch(
               p -> p.getEmail().equals("user@example.com") && p.getProject().equals(requesteId));
@@ -471,7 +475,11 @@ class AccessServiceTest {
 
       verify(storage)
           .createLinkedObject(
-              anyString(), eq("folder/table1"), eq("folder/table1"), anyString(), anyString());
+              anyString(),
+              eq("folder/table1"),
+              eq("sourceProject/folder_table1"),
+              anyString(),
+              anyString());
     }
   }
 }
