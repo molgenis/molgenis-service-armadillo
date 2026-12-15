@@ -4,7 +4,7 @@
     You might need to enable Docker socket. On Docker desktop you can find that under 'settings' and 'advanced'.
 
 ??? question "Can I use docker compose to start profiles?"
-    Instead of making Armadillo start/stop DataSHIELD profiles you can also use docker compose. See commented section in docker-compose.yml file.
+    Instead of making Armadillo start/stop DataSHIELD profiles you can also use docker compose. See the [Docker quickstart](install_management/armadillo_docker_install.md).
 
 ??? question "Can I pass environment or commandline variables instead of application.yml?"
     Yes, it is standard spring.

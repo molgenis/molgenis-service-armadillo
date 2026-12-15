@@ -91,17 +91,8 @@ information to get you started and help you get familiarised with our code and w
     4. Go to `http://localhost:8080` to see the Armadillo UI.
 
     <h3>Docker</h3>
-    For testing without having to installing Java you can run using docker:
-
-    1. Install [docker-compose](https://docs.docker.com/compose/install/)
-    2. Download this [docker-compose.yml](https://github.com/molgenis/molgenis-service-armadillo/blob/master/docker-compose.yml).
-    3. Execute `docker-compose up`
-    4. Once it says 'Started', go to http://localhost:8080 to see your Armadillo running.
-
-    The command must run in the same directory as the downloaded docker file. 
-    We made docker available via 'docker.sock' so we can start/stop DataSHIELD profiles. 
-    Alternatively you must include the datashield profiles into this docker-compose. 
-    You can override all application.yml settings via environment variables (see commented code in docker-compose file).
+    For testing without having to install Java, follow the
+    [Docker quickstart](install_management/armadillo_docker_install.md).
 
     <h3>IntelliJ</h3>
     We develop Armadillo using IntelliJ. To do so:
