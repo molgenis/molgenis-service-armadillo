@@ -1,5 +1,3 @@
-library(dsOmicsClient)
-
 # Setup
 test_name <- "ds-omics"
 release_env$omics_resolved <- c(chr1 = FALSE, chr2 = FALSE, ega_phenotypes = FALSE)
