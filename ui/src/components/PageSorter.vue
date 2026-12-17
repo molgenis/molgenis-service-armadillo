@@ -12,7 +12,7 @@
     </div>
     <select
       v-model="sortOn"
-      @change="$emit('selectChanged')"
+      @change="$emit('selectChanged', sortOn)"
       class="form-select form-select-sm mt-1"
     >
       <option value="timeDesc">Time (new -> old)</option>

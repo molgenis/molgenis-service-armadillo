@@ -51,7 +51,7 @@
         <PageSorter
           :sortType="sortType"
           class="col-md-2 offset-md-1 col-sm-7 col-xs-12"
-          @selectChanged="changeSelected"
+          @selectChanged="changeSort"
         />
         <NavigationButtons
           class="col-1 p-0 col-sm-3 col-xs-6"
@@ -178,6 +178,10 @@ export default {
           list = auditJsonLinesToLines(list);
         }
 
+        if (direction === "end") {
+          list.reverse();
+        }
+
         lines.value = list;
         file.value = res;
       } catch (error) {
@@ -292,6 +296,11 @@ export default {
         this.file.page_num += 1;
         this.changeSelected();
       }
+    },
+    changeSort(sortType: string) {
+      this.sortType = sortType;
+      this.fromBeginOrEnd = sortType === "timeAsc" ? "start" : "end";
+      this.resetPageNum();
     },
     changeSelected() {
       this.fetchFile();

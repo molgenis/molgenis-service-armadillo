@@ -125,6 +125,31 @@ describe("RemoteFile.vue", () => {
     expect(wrapper.vm.file?.page_num).toBe(0);
   });
 
+  const shownLines = () =>
+    wrapper
+      .findAllComponents({ name: "LogLine" })
+      .map((line) => line.props("logLine"));
+
+  it("shows newest lines first by default", () => {
+    expect(shownLines()).toEqual(["line3_FAILURE", "line2", "line1"]);
+  });
+
+  it("reads from the start and keeps file order when sorting old to new", async () => {
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeAsc");
+    await flushPromises();
+
+    expect(getFileDetail).toHaveBeenLastCalledWith("123", 0, "start");
+    expect(shownLines()).toEqual(["line1", "line2", "line3_FAILURE"]);
+  });
+
+  it("returns to the first page when the sort order changes", async () => {
+    wrapper.vm.file!.page_num = 3;
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeAsc");
+    await flushPromises();
+
+    expect(getFileDetail).toHaveBeenLastCalledWith("123", 0, "start");
+  });
+
   it("resets on fileId prop change", async () => {
     await wrapper.setProps({ fileId: "456" });
     await flushPromises();
