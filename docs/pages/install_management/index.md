@@ -1,7 +1,8 @@
 # Installation, Setup and Management
 
 === ":material-server: System Operator"
-    - [Armadillo Installation](../install_management/armadillo_install.md)
+    - [Armadillo Production Installation](../install_management/armadillo_install.md)
+    - [Armadillo Java Quicksetup](../install_management/armadillo_java_install.md)
     - [Armadillo Docker Quicksetup](../install_management/armadillo_docker_install.md)
     - [Armadillo Management](../install_management/armadillo_management.md)
     - [Armadillo minor release update](../install_management/armadillo_minor_release_update.md)

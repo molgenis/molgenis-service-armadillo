@@ -58,7 +58,8 @@ nav:
 #  - "Advanced Usage": pages/advanced_usage.md
   - Install, Setup and Management:
       - pages/install_management/index.md
-      - "Armadillo Installation": pages/install_management/armadillo_install.md
+      - "Armadillo Production Installation": pages/install_management/armadillo_install.md
+      - "Armadillo Java Quicksetup": pages/install_management/armadillo_java_install.md
       - "Armadillo Docker Quicksetup": pages/install_management/armadillo_docker_install.md
       - "Armadillo Management": pages/install_management/armadillo_management.md
       - "Armadillo Minor Release Update": pages/install_management/armadillo_minor_release_update.md
