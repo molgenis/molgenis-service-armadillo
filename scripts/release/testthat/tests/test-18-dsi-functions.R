@@ -1,4 +1,5 @@
 # Setup
+skip_if(!is.null(release_env$login_failed), release_env$login_failed)
 test_name <- "dsi"
 folder <- "2_1-core-1_0"
 table <- "nonrep"

@@ -111,10 +111,11 @@ put_to_api <- function(endpoint, key, auth_type, body_args, url) {
 }
 
 should_skip_test <- function(test_name) {
-  test_name %in% release_env$skip_tests
+  !is.null(release_env$login_failed) || test_name %in% release_env$skip_tests
 }
 
 do_skip_test <- function(test_name) {
+  testthat::skip_if(!is.null(release_env$login_failed), release_env$login_failed)
   if (should_skip_test(test_name)) {
     testthat::skip(sprintf("Test '%s' skipped", test_name))
   }
