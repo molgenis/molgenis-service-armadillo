@@ -251,7 +251,12 @@ public class ArmadilloStorageService {
     } catch (FileNotFoundException | StorageException e) {
       throw new StorageException(e.getMessage());
     }
-    return storageService.load(getUserBucketName(principal), getWorkspaceObjectName(id));
+    String bucketName = getUserBucketName(principal);
+    String objectName = getWorkspaceObjectName(id);
+    if (!storageService.objectExists(bucketName, objectName)) {
+      throw new UnknownWorkspaceException(id);
+    }
+    return storageService.load(bucketName, objectName);
   }
 
   static String getWorkspaceObjectName(String id) {
