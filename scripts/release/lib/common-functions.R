@@ -115,6 +115,7 @@ should_skip_test <- function(test_name) {
 }
 
 do_skip_test <- function(test_name) {
+  testthat::skip_if(!is.null(release_env$login_failed), release_env$login_failed)
   if (should_skip_test(test_name)) {
     testthat::skip(sprintf("Test '%s' skipped", test_name))
   }
