@@ -115,7 +115,11 @@ import { onMounted, ref } from "vue";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import SearchBar from "./SearchBar.vue";
 import { RemoteFileDetail } from "@/types/api";
-import { auditJsonLinesToLines, matchedLineIndices } from "@/helpers/insight";
+import {
+  auditJsonLinesToLines,
+  groupLogEntries,
+  matchedLineIndices,
+} from "@/helpers/insight";
 import { convertBytes } from "@/helpers/utils";
 import LogLine from "./LogLine.vue";
 import ShowSwitch from "./ShowSwitch.vue";
@@ -176,6 +180,8 @@ export default {
         if (res.content_type === "application/x-ndjson") {
           // We assume it is an Audit file for now
           list = auditJsonLinesToLines(list);
+        } else {
+          list = groupLogEntries(list);
         }
 
         if (direction === "end") {
