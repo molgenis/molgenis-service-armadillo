@@ -41,3 +41,17 @@ export function auditJsonLinesToLines(lines: string[]): string[] {
     );
   });
 }
+
+const ENTRY_START = /^\d{4}-\d{2}-\d{2} /;
+
+export function groupLogEntries(lines: string[]): string[] {
+  const entries: string[] = [];
+  lines.forEach((line, index) => {
+    if (index === 0 || ENTRY_START.test(line)) {
+      entries.push(line);
+    } else {
+      entries[entries.length - 1] += "\n" + line;
+    }
+  });
+  return entries;
+}

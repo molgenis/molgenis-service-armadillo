@@ -82,4 +82,28 @@ describe('ErrorLogLine.vue', () => {
     expect(wrapper.find('.bi-check-circle-fill').exists()).toBe(false);
     expect(wrapper.find('.bi-x-circle-fill').exists()).toBe(false);
   });
+  describe('multi-line entries', () => {
+    const header = '2026-12-13 00:00:55.775 [http-nio-8080-exec-2|] DEBUG o.m.r.service.RExecutorServiceImpl - Evaluate library(magrittr)';
+    const warnHeader = '2026-12-13 00:00:55.625 [http-nio-8080-exec-2|] WARN  i.m.c.i.internal.DefaultGauge - Failed to apply';
+
+    it('ignores continuation lines when parsing the header', async () => {
+      const wrapper = mount(ErrorLogLine, {
+        props: { logLine: [header, 'ps::ps() %>%', '  dplyr::filter(x) %>%'].join('\n') }
+      });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('.card-header').text()).not.toContain('dplyr');
+      expect(wrapper.find('.card-header').text()).toContain('2026-12-13 00:00:55.775');
+    });
+
+    it('keeps a stack trace out of the parsed message', async () => {
+      const wrapper = mount(ErrorLogLine, {
+        props: { logLine: [warnHeader, 'java.lang.Exception: boom', '\tat org.molgenis.Example.run(Example.java:1)'].join('\n') }
+      });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.vm.message).not.toContain('Example.java');
+      expect(wrapper.vm.type).toBe('i.m.c.i.internal.DefaultGauge');
+    });
+  });
 });
