@@ -37,6 +37,7 @@ import org.molgenis.armadillo.command.Commands.ArmadilloCommandStatus;
 import org.molgenis.armadillo.exceptions.ExpressionException;
 import org.molgenis.armadillo.exceptions.UnknownProfileException;
 import org.molgenis.armadillo.exceptions.UnknownVariableException;
+import org.molgenis.armadillo.exceptions.UnknownWorkspaceException;
 import org.molgenis.armadillo.service.DSEnvironmentCache;
 import org.molgenis.armadillo.service.ExpressionRewriter;
 import org.molgenis.armadillo.storage.ArmadilloLinkFile;
@@ -460,6 +461,17 @@ class DataControllerTest extends ArmadilloControllerTestBase {
             "henk",
             "LOAD_USER_WORKSPACE",
             Map.of("sessionId", sessionId, "roles", List.of("ROLE_USER"), "id", "blah")));
+  }
+
+  @Test
+  @WithMockUser(username = "henk")
+  void testLoadUnknownWorkspace() throws Exception {
+    when(commands.loadWorkspace(any(Principal.class), eq("blah")))
+        .thenReturn(failedFuture(new UnknownWorkspaceException("blah")));
+
+    mockMvc
+        .perform(post("/load-workspace?id=blah").session(session))
+        .andExpect(status().isNotFound());
   }
 
   @Test
