@@ -82,13 +82,7 @@ information to get you started and help you get familiarised with our code and w
     
     <h3>Jar</h3>
 
-    1. Download the jar from our
-    [releases page](https://github.com/molgenis/molgenis-service-armadillo/releases). 
-    2. Copy paste the contents of 
-    [application-template.yml](https://github.com/molgenis/molgenis-service-armadillo/blob/master/application.template.yml)
-    and paste it in a file called `application.yml`, in the same folder as the downloaded jar. 
-    3. To start the application, run `java -jar molgenis-armadillo-x.yy.zz.jar`.
-    4. Go to `http://localhost:8080` to see the Armadillo UI.
+    To run a released jar, see the [Java Quicksetup](install_management/armadillo_java_install.md).
 
     <h3>Docker</h3>
     For testing without having to install Java, follow the

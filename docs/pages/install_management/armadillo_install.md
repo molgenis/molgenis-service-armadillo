@@ -1,7 +1,10 @@
-# Armadillo installation
+# Armadillo production installation
 
 !!! note
     This guide assumes you are using Ubuntu Server LTS, the installation script expects the `systemd` service. See [Install alternatives](#install-alternatives) below.
+
+!!! tip
+    Just want to try Armadillo on your own computer, such as a Mac? See the [Java Quicksetup](armadillo_java_install.md).
 
 ## Requirements
 
@@ -296,7 +299,7 @@ location /actuator/ {
 ```
 ## Install alternatives
 
-- On local machine using java
+- On your own computer for testing, using the [Java Quicksetup](../install_management/armadillo_java_install.md)
 - Armadillo running as a [Docker](../install_management/armadillo_docker_install.md) container.
 - [Apache](#apache)
 
