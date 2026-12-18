@@ -48,12 +48,6 @@ Armadillo supports integration with different OpenID Connect (OIDC)–compatible
 
 ---
 
-### Example: Local Keycloak Setup
-
-If you want to run Armadillo locally or test your deployment, you can use the **Keycloak + Armadillo** quick setup provided in our Docker setup.
-
-You’ll find an example in our [documentation](https://molgenis.github.io/molgenis-service-armadillo/pages/install_management/armadillo_docker_install/), which starts both Keycloak and Armadillo and automatically configures OIDC integration.
-
 ### Registering with a consortium authentication server (DataSHIELD)
 
 If your organization is part of a consortium that offers a shared authentication server (for example the **DataSHIELD authentication server**), you can register your Armadillo domain with them. This delegates authentication and user management to the central server while your Data Manager continues to control authorization inside Armadillo.
@@ -163,6 +157,15 @@ ls /etc/armadillo/application.yml
 ls /etc/systemd/system/armadillo.service
 ls /usr/share/armadillo/*
 ls /var/log/armadillo/*
+```
+
+### Checking your configuration
+
+YAML uses indentation for structure, so a wrongly indented key is still valid YAML but is silently ignored. Armadillo refuses to start if `application.yml` contains keys it does not recognise, and lists them with file and line. To log them as warnings and start anyway, set `armadillo.config-check: warn`.
+You can also lint the file before restarting, for example with [yamllint](https://yamllint.readthedocs.io/):
+
+```bash
+yamllint -d "{extends: default, rules: {indentation: {spaces: 2}, line-length: disable, document-start: disable, truthy: disable}}" /etc/armadillo/application.yml
 ```
 
 ## Controlling the Armadillo service

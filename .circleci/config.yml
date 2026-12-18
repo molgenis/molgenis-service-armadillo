@@ -148,6 +148,21 @@ jobs:
                 done
 
       - run:
+          name: Comment preview link on PR
+          command: |
+            PR_NUMBER=${CIRCLE_PULL_REQUEST##*/}
+            PREVIEW_URL="https://preview-armadillo-pr-${PR_NUMBER}.dev.molgenis.org"
+            COMMENTS_URL="https://api.github.com/repos/molgenis/molgenis-service-armadillo/issues/${PR_NUMBER}/comments"
+            comments=$(curl -sSf -H "Authorization: Bearer ${GITHUB_TOKEN}" "${COMMENTS_URL}?per_page=100")
+            if [[ "${comments}" == *"${PREVIEW_URL}"* ]]; then
+              echo "preview link already posted"
+            else
+              curl -sSf -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+                -d "{\"body\": \"PR preview available on ${PREVIEW_URL}\"}" \
+                "${COMMENTS_URL}"
+            fi
+
+      - run:
           name: Settting enviroment for testing
           command: |
             bash ci/set_test_environment.sh "preview-armadillo-pr-${CIRCLE_PULL_REQUEST##*/}"

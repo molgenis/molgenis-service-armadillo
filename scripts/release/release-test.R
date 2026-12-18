@@ -48,8 +48,13 @@ run_tests_for_profile <- function(profile) {
     )
 }
 
-tryCatch(
-  invisible(lapply(profiles, run_tests_for_profile)),
+has_failures <- function(results) {
+  outcomes <- as.data.frame(results)
+  any(outcomes$failed > 0 | outcomes$error)
+}
+
+results <- tryCatch(
+  lapply(profiles, run_tests_for_profile),
   interrupt = function(i) {
     cat("\n")
     cli_alert_warning("Tests interrupted by user")
@@ -63,3 +68,7 @@ tryCatch(
 
 cat("\n")
 cli_alert_info("Please test rest of UI manually, if impacted by this release")
+
+if (any(vapply(results, has_failures, logical(1)))) {
+  quit(status = 1)
+}
