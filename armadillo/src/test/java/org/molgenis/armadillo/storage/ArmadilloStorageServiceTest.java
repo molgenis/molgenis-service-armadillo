@@ -545,9 +545,20 @@ class ArmadilloStorageServiceTest {
   @Test
   void testLoadWorkspace() {
     when(principal.getName()).thenReturn("henk");
+    when(storageService.objectExists("user-henk", "test.RData")).thenReturn(true);
     when(storageService.load("user-henk", "test.RData")).thenReturn(is);
 
     assertSame(is, armadilloStorage.loadWorkspace(principal, "test"));
+  }
+
+  @Test
+  void testLoadWorkspaceUnknown() {
+    when(principal.getName()).thenReturn("henk");
+    when(storageService.objectExists("user-henk", "not_there.RData")).thenReturn(false);
+
+    assertThrows(
+        UnknownWorkspaceException.class,
+        () -> armadilloStorage.loadWorkspace(principal, "not_there"));
   }
 
   @Test
