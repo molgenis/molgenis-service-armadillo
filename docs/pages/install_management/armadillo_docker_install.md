@@ -5,6 +5,7 @@ Welcome! This guide shows how to run **Armadillo**, **RServer**, and **Keycloak*
 !!! Note 
     The Docker quickstart is intended for a local demo of Armadillo, not for production. Running Armadillo via Docker lacks some features available when running it as a Linux service, notably the ability to manage algorithm containers via the UI.
     For production, install Armadillo via [systemd](../armadillo_install).
+    To manage profiles from the user interface, use the [Java Quicksetup](armadillo_java_install.md).
 
 ---
 
