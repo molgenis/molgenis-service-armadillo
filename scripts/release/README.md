@@ -2,6 +2,8 @@
 
 In this folder you can run the release test script.
 
+To test a Molgenis or external deployment, see [Testing a deployment](../../docs/pages/install_management/armadillo_deployment_test.md).
+
 It needs R requirements and a dot-env file
 
 ## Once
