@@ -35,10 +35,16 @@ public class CharacterSeparatedFile {
   Schema schema;
   String[] header;
   List<String> datatypes;
-  int numberOfRowsToDetermineTypeBy = 100;
+  int numberOfRowsToDetermineTypeBy;
 
   public CharacterSeparatedFile(MultipartFile file) throws IOException, CsvValidationException {
+    this(file, 100);
+  }
+
+  public CharacterSeparatedFile(MultipartFile file, int numberOfRowsToDetermineTypeBy)
+      throws IOException, CsvValidationException {
     this.file = file;
+    this.numberOfRowsToDetermineTypeBy = numberOfRowsToDetermineTypeBy;
     // test if , is real headerSeparator
     CSVReader reader = this.getReader();
     this.setHeader(reader.readNext());
@@ -67,10 +73,6 @@ public class CharacterSeparatedFile {
 
   public Schema getSchema() {
     return schema;
-  }
-
-  public void setNumberOfRowsToDetermineTypeBy(int numberOfRowsToDetermineTypeBy) {
-    this.numberOfRowsToDetermineTypeBy = numberOfRowsToDetermineTypeBy;
   }
 
   public void setHeaderSeparator(char separator) {
@@ -179,8 +181,8 @@ public class CharacterSeparatedFile {
       int i = 0;
       for (String value : line) {
         // determine type
-        // if value is NA, it's not a string by definition
-        if (!value.isEmpty() && !value.equals("NA")) {
+        // a missing value is not a string by definition
+        if (!isMissing(value)) {
           String typeOfCell = getTypeOfCell(value);
           String currentType = (String) Array.get(types, i);
           String type = getTypeToSet(typeOfCell, currentType);
@@ -240,8 +242,12 @@ public class CharacterSeparatedFile {
     }
   }
 
+  static boolean isMissing(String value) {
+    return value.isEmpty() || value.equals("NA") || value.equals("NULL");
+  }
+
   static Object getCorrectlyTypedDataRecord(String value, String type) {
-    if (value.isEmpty() || value.equals("NA")) {
+    if (isMissing(value)) {
       return null;
     } else if (Objects.equals(type, DOUBLE)) {
       return Double.parseDouble(value);

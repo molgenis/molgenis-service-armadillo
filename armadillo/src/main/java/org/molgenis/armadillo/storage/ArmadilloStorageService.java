@@ -484,8 +484,8 @@ public class ArmadilloStorageService {
       throws CsvValidationException, IOException {
     String objectParquet = removeExtension(object) + PARQUET;
     throwIfDuplicate(project, objectParquet);
-    CharacterSeparatedFile characterSeparatedFile = new CharacterSeparatedFile(file);
-    characterSeparatedFile.setNumberOfRowsToDetermineTypeBy(numberOfRowsToDetermineTypeBy);
+    CharacterSeparatedFile characterSeparatedFile =
+        new CharacterSeparatedFile(file, numberOfRowsToDetermineTypeBy);
     Path path = storageService.getObjectPathSafely(SHARED_PREFIX + project, objectParquet);
     try {
       storageService.createBucketIfNotExists(SHARED_PREFIX + project);

@@ -254,6 +254,52 @@ class CharacterSeparatedFileTest {
   }
 
   @Test
+  void testGetCorrectlyTypedDataRecordNullKeyword() {
+    assertNull(
+        CharacterSeparatedFile.getCorrectlyTypedDataRecord("NULL", CharacterSeparatedFile.STRING));
+    assertNull(
+        CharacterSeparatedFile.getCorrectlyTypedDataRecord("NULL", CharacterSeparatedFile.INT));
+    assertNull(
+        CharacterSeparatedFile.getCorrectlyTypedDataRecord("NULL", CharacterSeparatedFile.BOOLEAN));
+    assertNull(
+        CharacterSeparatedFile.getCorrectlyTypedDataRecord("NULL", CharacterSeparatedFile.DOUBLE));
+  }
+
+  @Test
+  void testConstructorTreatsNullKeywordAsMissingWhenDeterminingType()
+      throws IOException, CsvValidationException {
+    String csvData = "id,value\n1,1\n2,NULL\n3,7\n";
+    Mockito.when(mockFile.getInputStream())
+        .thenReturn(new ByteArrayInputStream(csvData.getBytes()));
+    Mockito.when(mockFile.getOriginalFilename()).thenReturn("test.csv");
+
+    CharacterSeparatedFile csf = new CharacterSeparatedFile(mockFile);
+
+    assertEquals(List.of(CharacterSeparatedFile.INT, CharacterSeparatedFile.INT), csf.getTypes());
+  }
+
+  @Test
+  void testWriteParquetWithNullKeywordAfterTypeDetectionRows()
+      throws IOException, CsvValidationException {
+    StringBuilder csvData = new StringBuilder("id,value\n");
+    for (int i = 1; i <= 150; i++) {
+      csvData.append(i).append(',').append(i).append('\n');
+    }
+    csvData.append("151,NULL\n152,7\n");
+    Path tempDirWithPrefix = Files.createTempDirectory("temp");
+    String savePath = tempDirWithPrefix.toString() + "/test.parquet";
+    Mockito.when(mockFile.getInputStream())
+        .thenAnswer(invocation -> new ByteArrayInputStream(csvData.toString().getBytes()));
+    Mockito.when(mockFile.getOriginalFilename()).thenReturn("test.csv");
+
+    CharacterSeparatedFile csf = new CharacterSeparatedFile(mockFile);
+    csf.writeParquet(savePath);
+
+    assertTrue(new File(savePath).exists());
+    FileUtils.deleteDirectory(tempDirWithPrefix.toFile());
+  }
+
+  @Test
   void testGetCorrectlyTypedDataRecordString() {
     assertEquals(
         "Very Random String",
