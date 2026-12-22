@@ -1072,6 +1072,43 @@ class ArmadilloStorageServiceTest {
 
   @Test
   @WithMockUser(roles = "SU")
+  void testWriteParquetUsesRequestedNumberOfRowsToDetermineType() throws IOException {
+    when(storageService.listBuckets()).thenReturn(List.of(SHARED_DIABETES, SHARED_GECKO));
+    StringBuilder csvData = new StringBuilder("id,value\n");
+    for (int i = 1; i <= 150; i++) {
+      csvData.append(i).append(',').append(i).append('\n');
+    }
+    csvData.append("151,abc\n");
+    MultipartFile mockFile = mock(MultipartFile.class);
+    Path tempDirWithPrefix = Files.createTempDirectory("test");
+    String projectName = "gecko";
+    String objectName = "1_0_release_1_1/gecko";
+    String objectLocation =
+        tempDirWithPrefix.toString()
+            + File.separator
+            + SHARED_PREFIX
+            + projectName
+            + File.separator
+            + "1_0_release_1_1";
+    File theDir = new File(objectLocation);
+    if (!theDir.exists()) {
+      theDir.mkdirs();
+    }
+    Mockito.when(mockFile.getInputStream())
+        .thenAnswer(invocation -> new ByteArrayInputStream(csvData.toString().getBytes()));
+    Mockito.when(
+            storageService.getObjectPathSafely(SHARED_PREFIX + projectName, objectName + PARQUET))
+        .thenReturn(Path.of(objectLocation));
+    Mockito.when(storageService.getRootDir()).thenReturn(tempDirWithPrefix.toString());
+    Mockito.when(storageService.objectExists("gecko", objectName + PARQUET))
+        .thenReturn(Boolean.FALSE);
+    assertDoesNotThrow(
+        () -> armadilloStorage.writeParquetFromCsv(projectName, objectName, mockFile, 200));
+    FileUtils.deleteDirectory(tempDirWithPrefix.toFile());
+  }
+
+  @Test
+  @WithMockUser(roles = "SU")
   void testWriteParquetThrowsError() throws IOException {
     when(storageService.listBuckets()).thenReturn(List.of(SHARED_DIABETES, SHARED_GECKO));
     String projectName = "gecko";
