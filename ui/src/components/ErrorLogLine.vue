@@ -41,7 +41,10 @@
         </p>
       </div>
       <h5 class="mt-3">Raw log line</h5>
-      <p class="font-monospace bg-light p-2 m-2 text-dark border rounded">
+      <p
+        class="font-monospace bg-light p-2 m-2 text-dark border rounded"
+        style="white-space: pre-wrap"
+      >
         {{ logLine }}
       </p>
     </div>
@@ -74,12 +77,13 @@ export default {
     };
   },
   mounted() {
-    const firstSplit = this.logLine.split(" [");
+    const headerLine = this.logLine.split("\n")[0];
+    const firstSplit = headerLine.split(" [");
     this.serverTime = firstSplit[0];
     if (firstSplit.length > 1) {
       const secondSplit = firstSplit[1].split("] ");
       this.info = secondSplit[0];
-      const thirdSplit = this.logLine.split("  ");
+      const thirdSplit = headerLine.split("  ");
       if (thirdSplit.length > 1) {
         this.status = thirdSplit[0].split("]")[1].replace(" ", "");
         const fourthSplit = thirdSplit[1].split(" - ");

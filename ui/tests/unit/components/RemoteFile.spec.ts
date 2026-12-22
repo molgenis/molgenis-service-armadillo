@@ -9,10 +9,15 @@ jest.mock("@/api/api", () => ({
   getFileDetail: jest.fn(),
 }));
 
+const line1 = "2026-12-13 00:00:01.000 line1";
+const line2 = "2026-12-13 00:00:02.000 line2";
+const line3 = "2026-12-13 00:00:03.000 line3_FAILURE";
+const stackFrame = "\tat org.molgenis.Example.run(Example.java:1)";
+
 const mockFile = {
   id: "123",
   page_num: 0,
-  content: "line1\nline2\nline3_FAILURE",
+  content: [line1, line2, line3].join("\n"),
   fetched: "Last reload: 10240",
   content_type: "text/plain",
 };
@@ -123,6 +128,60 @@ describe("RemoteFile.vue", () => {
 
     await wrapper.vm.decreasePageNum();
     expect(wrapper.vm.file?.page_num).toBe(0);
+  });
+
+  const shownLines = () =>
+    wrapper
+      .findAllComponents({ name: "LogLine" })
+      .map((line) => line.props("logLine"));
+
+  it("shows newest lines first by default", () => {
+    expect(shownLines()).toEqual([line3, line2, line1]);
+  });
+
+  it("reads from the start and keeps file order when sorting old to new", async () => {
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeAsc");
+    await flushPromises();
+
+    expect(getFileDetail).toHaveBeenLastCalledWith("123", 0, "start");
+    expect(shownLines()).toEqual([line1, line2, line3]);
+    expect(wrapper.vm.sortType).toBe("timeAsc");
+  });
+
+  it("shows newest audit records first", async () => {
+    const record = (timestamp: string) =>
+      JSON.stringify({ timestamp, principal: "admin", type: "LIST_FILES", data: {} });
+    (getFileDetail as jest.Mock).mockResolvedValue({
+      ...mockFile,
+      content_type: "application/x-ndjson",
+      content: [record("2026-01-01T00:00:00Z"), record("2026-01-02T00:00:00Z")].join("\n"),
+    });
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeDesc");
+    await flushPromises();
+
+    const [first, second] = shownLines();
+    expect(first).toContain("2026-01-02");
+    expect(second).toContain("2026-01-01");
+  });
+
+  it("keeps a multi-line entry together when newest lines go first", async () => {
+    const entry = [line2, "java.lang.Exception: boom", stackFrame].join("\n");
+    (getFileDetail as jest.Mock).mockResolvedValue({
+      ...mockFile,
+      content: [line1, entry].join("\n"),
+    });
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeDesc");
+    await flushPromises();
+
+    expect(shownLines()).toEqual([entry, line1]);
+  });
+
+  it("returns to the first page when the sort order changes", async () => {
+    wrapper.vm.file!.page_num = 3;
+    wrapper.findComponent({ name: "PageSorter" }).vm.$emit("selectChanged", "timeAsc");
+    await flushPromises();
+
+    expect(getFileDetail).toHaveBeenLastCalledWith("123", 0, "start");
   });
 
   it("resets on fileId prop change", async () => {
