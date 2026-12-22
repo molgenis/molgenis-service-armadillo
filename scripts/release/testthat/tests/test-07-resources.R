@@ -1,4 +1,5 @@
 # Setup
+skip_if(!is.null(release_env$login_failed), release_env$login_failed)
 test_name <- "resources"
 
 # Helper: reconnect DataSHIELD session (failed operations can crash the R session)

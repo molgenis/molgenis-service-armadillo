@@ -1,5 +1,3 @@
-library(dsSurvivalClient)
-
 # Setup
 test_name <- "dsSurvival"
 data_path <- "/survival/veteran"

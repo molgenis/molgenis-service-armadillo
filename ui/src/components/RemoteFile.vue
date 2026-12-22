@@ -51,7 +51,7 @@
         <PageSorter
           :sortType="sortType"
           class="col-md-2 offset-md-1 col-sm-7 col-xs-12"
-          @selectChanged="changeSelected"
+          @selectChanged="changeSort"
         />
         <NavigationButtons
           class="col-1 p-0 col-sm-3 col-xs-6"
@@ -115,7 +115,11 @@ import { onMounted, ref } from "vue";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import SearchBar from "./SearchBar.vue";
 import { RemoteFileDetail } from "@/types/api";
-import { auditJsonLinesToLines, matchedLineIndices } from "@/helpers/insight";
+import {
+  auditJsonLinesToLines,
+  groupLogEntries,
+  matchedLineIndices,
+} from "@/helpers/insight";
 import { convertBytes } from "@/helpers/utils";
 import LogLine from "./LogLine.vue";
 import ShowSwitch from "./ShowSwitch.vue";
@@ -176,6 +180,12 @@ export default {
         if (res.content_type === "application/x-ndjson") {
           // We assume it is an Audit file for now
           list = auditJsonLinesToLines(list);
+        } else {
+          list = groupLogEntries(list);
+        }
+
+        if (direction === "end") {
+          list.reverse();
         }
 
         lines.value = list;
@@ -292,6 +302,11 @@ export default {
         this.file.page_num += 1;
         this.changeSelected();
       }
+    },
+    changeSort(sortType: string) {
+      this.sortType = sortType;
+      this.fromBeginOrEnd = sortType === "timeAsc" ? "start" : "end";
+      this.resetPageNum();
     },
     changeSelected() {
       this.fetchFile();

@@ -28,10 +28,12 @@ library(dsBaseClient)
 library(DSI)
 library(DSMolgenisArmadillo)
 library(resourcer)
-library(dsSurvivalClient)
-library(dsMediationClient)
-library(dsMTLClient)
 library(dsTidyverseClient)
-library(dsExposomeClient)
-library(dsOmicsClient)
+optional_packages <- c(
+  "dsSurvivalClient", "dsMediationClient", "dsMTLClient",
+  "dsExposomeClient", "dsOmicsClient"
+)
+for (pkg in optional_packages) {
+  if (requireNamespace(pkg, quietly = TRUE)) library(pkg, character.only = TRUE)
+}
 library(testthat)
